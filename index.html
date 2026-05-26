@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>알고리즘 수행평가</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFF8F0;
+    --bg-alt: #FFEFD9;
+    --primary: #E8804C;
+    --primary-dark: #C8612E;
+    --secondary: #4A6FA5;
+    --text: #2D2A26;
+    --text-light: #6B6660;
+    --card: #FFFFFF;
+    --border: #E8DCC8;
+    --shadow: 0 4px 16px rgba(45, 42, 38, 0.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Gowun Dodum', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    padding-bottom: 120px;
+  }
+  .container { max-width: 920px; margin: 0 auto; padding: 20px 18px 40px; }
+  header {
+    text-align: center;
+    padding: 24px 0;
+    border-bottom: 2px dashed var(--border);
+    margin-bottom: 20px;
+  }
+  h1 { font-family: 'Jua', sans-serif; font-size: 1.85rem; color: var(--primary-dark); }
+  .subtitle { color: var(--text-light); font-size: 0.92rem; margin-top: 6px; }
+
+  .student-form {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    align-items: end;
+  }
+  .field label {
+    display: block;
+    font-family: 'Jua', sans-serif;
+    font-size: 0.9rem;
+    color: var(--primary-dark);
+    margin-bottom: 4px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 1rem;
+  }
+
+  .main-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .main-tab {
+    flex: 1;
+    min-width: 120px;
+    padding: 14px 16px;
+    border: 2px solid var(--border);
+    background: var(--card);
+    border-radius: 12px;
+    font-family: 'Jua', sans-serif;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .main-tab:hover { border-color: var(--primary); }
+  .main-tab.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+
+  .panel {
+    display: none;
+    background: var(--card);
+    border-radius: 18px;
+    padding: 22px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .panel.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .panel-title {
+    font-family: 'Jua', sans-serif;
+    font-size: 1.35rem;
+    color: var(--primary-dark);
+    margin-bottom: 12px;
+  }
+  .info-box {
+    background: linear-gradient(135deg, #F5F8FC 0%, #EEF4FB 100%);
+    border: 1px solid #D4E0F0;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    font-size: 0.95rem;
+  }
+
+  .sub-block {
+    margin: 18px 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #FAFAF8;
+  }
+  .sub-block h4 {
+    font-family: 'Jua', sans-serif;
+    color: var(--secondary);
+    margin-bottom: 10px;
+    font-size: 1.05rem;
+  }
+
+  .array-display {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin: 16px 0;
+  }
+  .array-cell {
+    min-width: 48px;
+    padding: 12px 10px;
+    background: var(--bg-alt);
+    border-radius: 10px;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    border: 2px solid var(--border);
+  }
+  .array-cell .idx { display: block; font-size: 0.7rem; font-weight: 500; color: var(--text-light); }
+
+  .label { font-family: 'Jua', sans-serif; margin: 14px 0 8px; color: var(--secondary); font-size: 0.95rem; }
+  .path-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    justify-content: center;
+    margin: 10px 0;
+  }
+  .path-arrow { color: var(--text-light); }
+  .input-cell {
+    width: 52px;
+    padding: 8px 4px;
+    text-align: center;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+  }
+  .count-input {
+    width: 72px;
+    padding: 8px;
+    text-align: center;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .eff-text-input {
+    width: 100%;
+    max-width: 320px;
+    padding: 10px 12px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 1rem;
+  }
+
+  .submit-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border);
+    padding: 14px 18px;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+    z-index: 200;
+  }
+  .submit-inner {
+    max-width: 920px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .btn-submit {
+    font-family: 'Jua', sans-serif;
+    font-size: 1.1rem;
+    padding: 14px 28px;
+    border: none;
+    border-radius: 12px;
+    background: var(--secondary);
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .btn-submit:hover:not(:disabled) { filter: brightness(1.05); }
+  .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+  .submit-hint { font-size: 0.88rem; color: var(--text-light); max-width: 460px; }
+
+  .toast {
+    display: none;
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+  }
+  .toast.show { display: block; }
+  .toast.ok { background: #E8F5E9; color: #2E7D32; border: 1px solid #A5D6A7; }
+  .toast.err { background: #FFEBEE; color: #C62828; border: 1px solid #FFCDD2; }
+
+  .target-box {
+    display: inline-block;
+    padding: 4px 14px;
+    background: var(--primary);
+    color: white;
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+  }
+
+  .config-warn {
+    background: #FFF3E0;
+    border: 1px solid #FFCC80;
+    color: #E65100;
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>📋 알고리즘 수행평가</h1>
+    <p class="subtitle">화면을 닫기 또는 새로고침하면 작성한 것이 삭제될 수 있으니 조심하세요.<br>제출하기 전 작성한 것 다시 확인한 후 제출하세요.</p>
+  </header>
+
+  <div id="config-warn" class="config-warn" style="display:none;">
+    ⚠️ 제출 서버 주소가 설정되지 않았습니다. 담당 교사는 <code>assessment.html</code> 안의 <code>ASSESSMENT_SUBMIT_URL</code>을 웹앱 URL로 바꿔 주세요.
+  </div>
+
+  <div class="student-form">
+    <div class="field">
+      <label for="st-id">학번 (5자리)</label>
+      <input type="text" id="st-id" inputmode="numeric" maxlength="5" placeholder="예: 10234" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="st-name">이름</label>
+      <input type="text" id="st-name" placeholder="실명" autocomplete="name">
+    </div>
+    <div class="field">
+      <label for="st-class">반</label>
+      <select id="st-class">
+        <option value="">선택</option>
+        <option value="정보 A">정보 A</option>
+        <option value="정보 C">정보 C</option>
+        <option value="정보 D">정보 D</option>
+        <option value="정보 E">정보 E</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="main-tabs">
+    <button type="button" class="main-tab active" data-panel="search">🔍 탐색</button>
+    <button type="button" class="main-tab" data-panel="sort">🔄 정렬</button>
+    <button type="button" class="main-tab" data-panel="eff">⚖️ 효율성</button>
+  </div>
+
+  <!-- 탐색: 순차 + 이진 동일 배열 -->
+  <div class="panel active" id="panel-search">
+    <div class="panel-title">탐색 (동일 배열)</div>
+    <div class="info-box">
+      아래 <strong>정렬된 배열</strong>과 <strong>목표값</strong>에 대해 <strong>순차 탐색</strong>과 <strong>이진 탐색</strong>을 <strong>각각</strong> 풀어 주세요. (중간 인덱스 = <code>(왼쪽+오른쪽)÷2</code>의 정수 몫)
+    </div>
+    <p style="text-align:center;">목표값 <span class="target-box" id="search-target">?</span></p>
+    <div class="array-display" id="search-array"></div>
+
+    <div class="sub-block">
+      <h4>① 순차 탐색</h4>
+      <div class="label">비교한 숫자를 순서대로 작성하세요.</div>
+      <div class="path-inputs" id="search-linear-path"></div>
+      <div class="label">총 비교 횟수</div>
+      <div><input type="text" class="count-input" id="search-linear-count" inputmode="numeric" maxlength="3" autocomplete="off"> 회</div>
+    </div>
+
+    <div class="sub-block">
+      <h4>② 이진 탐색</h4>
+      <div class="label">비교한 숫자를 순서대로 작성하세요.</div>
+      <div class="path-inputs" id="search-binary-path"></div>
+      <div class="label">총 비교 횟수</div>
+      <div><input type="text" class="count-input" id="search-binary-count" inputmode="numeric" maxlength="3" autocomplete="off"> 회</div>
+    </div>
+  </div>
+
+  <!-- 정렬: 버블·삽입 동일 초기 배열 -->
+  <div class="panel" id="panel-sort">
+    <div class="panel-title">정렬 (동일 초기 배열)</div>
+    <div class="info-box">
+      같은 <strong>원본 배열</strong>에 대해 <strong>버블 정렬</strong>, <strong>삽입 정렬</strong>을 각각 <strong>1회전·2회전</strong>까지 적어 주세요.
+    </div>
+    <div class="label">원본 배열</div>
+    <div class="array-display" id="sort-array"></div>
+
+    <div class="sub-block">
+      <h4>① 버블 정렬</h4>
+      <div class="label">1회전 후</div>
+      <div class="array-display" id="sort-bubble-r1"></div>
+      <div class="label">2회전 후</div>
+      <div class="array-display" id="sort-bubble-r2"></div>
+    </div>
+    <div class="sub-block">
+      <h4>② 삽입 정렬</h4>
+      <div class="label">1회전 후</div>
+      <div class="array-display" id="sort-insert-r1"></div>
+      <div class="label">2회전 후</div>
+      <div class="array-display" id="sort-insert-r2"></div>
+    </div>
+  </div>
+
+  <!-- 효율성: 주관식 2문항 -->
+  <div class="panel" id="panel-eff">
+    <div class="panel-title">효율성 (주관식 2문항)</div>
+    <div class="info-box">
+      각 상황에 가장 적합한 탐색 알고리즘 이름을 <strong>띄어쓰기 없이</strong> 적으세요.
+    </div>
+
+    <div class="sub-block">
+      <h4>문항 1</h4>
+      <p id="eff-text-1" style="margin-bottom:10px;"></p>
+      <label class="label" for="eff-answer-1">알고리즘 이름</label>
+      <input type="text" class="eff-text-input" id="eff-answer-1" autocomplete="off">
+    </div>
+    <div class="sub-block">
+      <h4>문항 2</h4>
+      <p id="eff-text-2" style="margin-bottom:10px;"></p>
+      <label class="label" for="eff-answer-2">알고리즘 이름</label>
+      <input type="text" class="eff-text-input" id="eff-answer-2" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="toast" id="submit-toast"></div>
+</div>
+
+<iframe name="gas-submit-frame" id="gas-submit-frame" title="제출" style="display:none;width:0;height:0;border:0;visibility:hidden;"></iframe>
+
+<div class="submit-bar">
+  <div class="submit-inner">
+    <p class="submit-hint"><strong>학번·이름·반</strong> 필수. 빈칸이 있어도 제출 가능하므로 다시한번 답을 확인하세요.</p>
+    <button type="button" class="btn-submit" id="btn-submit">제출하기</button>
+  </div>
+</div>
+
+<script src="common.js"></script>
+<script>
+/**
+ * ★★★ Google Apps Script 웹앱 배포 후, 아래 URL을 교체하세요. (끝이 /exec 인 주소)
+ */
+const ASSESSMENT_SUBMIT_URL = 'https://script.google.com/macros/s/AKfycbw95OXBa6j5pnxS8CZ2Fq7pl3iHcRpQrGrzPXoro7040s4sBIhfbNGPeqPEQa0igQGR/exec';
+
+/** 정답은 반드시 이 두 문자열 중 하나 (채점 시 공백 제거 후 비교) */
+const SITUATIONS = [
+  { text: '도서관에 도서번호 순으로 정렬된 약 10만 권의 도서 목록이 있다. 학생이 특정 도서번호의 책을 가장 빠르게 찾으려면?', answer: '이진탐색' },
+  { text: '동아리에서 새로 받은 50명의 신입 회원 명단이 있다. 명단은 정렬되어 있지 않다. 이 중 특정 학생의 이름을 찾으려면?', answer: '순차탐색' },
+  { text: '온라인 쇼핑몰에서 매일 수백만 건의 새 주문 데이터(정렬되지 않음)를 받는다. 그중 특정 주문번호 1개를 찾고자 한다면?', answer: '순차탐색' },
+  { text: '학교 도서검색 시스템에서 도서명을 가나다순으로 정렬해 두었다. 100만 권 중에서 특정 책을 찾으려면?', answer: '이진탐색' },
+  { text: '친구가 보내준 짧은 단어 목록 5개에서 특정 단어를 찾고자 한다. 어떤 탐색이 더 적합할까?', answer: '순차탐색' },
+  { text: '전교생 1,200명의 학번이 학번 순으로 정렬된 명단에서 특정 학생을 찾으려면?', answer: '이진탐색' },
+  { text: '선생님이 출석부를 번호 순으로 정렬해 두었지만, 결석자를 찾기 위해 한 명씩 호명한다. 이 과정에 가장 가까운 탐색은?', answer: '순차탐색' },
+  { text: '검색 엔진 DB에 정렬된 문서 ID 목록(약 10억 개)에서 특정 ID를 찾을 때 가장 효율적인 방법은?', answer: '이진탐색' },
+  { text: '앱스토어 게임 랭킹 5,000개가 다운로드 수 순으로 정렬되어 있다. 특정 게임의 순위를 찾으려면?', answer: '이진탐색' },
+  { text: '체육관 사물함 40개에 번호가 무작위로 배정되어 있다. 내 사물함 번호를 찾으려면?', answer: '순차탐색' },
+  { text: '영어사전에서 단어를 찾는다. 단어는 알파벳 순으로 정렬되어 있다.', answer: '이진탐색' },
+  { text: '문자메시지 200건이 시간 순이 아니게 저장되어 있다. 특정 발신자의 메시지를 찾으려면?', answer: '순차탐색' },
+  { text: '국가 통계에서 연도별로 정렬된 GDP 표에서 특정 연도 데이터만 찾으려면?', answer: '이진탐색' },
+  { text: '병원 예약 명단 300명이 예약 시각 순으로 정렬되어 있다. 특정 고객을 찾으려면?', answer: '이진탐색' },
+  { text: '교실에 태블릿 30대가 번호 순 없이 섞여 있다. 내 기기 번호를 찾으려면?', answer: '순차탐색' },
+  { text: '음악 앱 플레이리스트 5만 곡이 제목 가나다순으로 정렬되어 있다. 제목으로 곡을 찾으려면?', answer: '이진탐색' },
+  { text: '복권 당첨 번호 목록이 무작위 순서로 공개되었다. 내 번호가 있는지 확인하려면?', answer: '순차탐색' },
+  { text: '창고에 제품 SN이 순서대로 정렬된 재고 목록 2만 건이 있다. 특정 SN을 찾으려면?', answer: '이진탐색' },
+  { text: '조별 점수가 칠판에 무작위로 적혀 있다. 우리 조 점수를 찾으려면?', answer: '순차탐색' },
+  { text: '지하철 노선도 앱에서 역 코드가 코드 순으로 정렬된 표가 있다. 역 코드로 검색하려면?', answer: '이진탐색' },
+  { text: '수학여행 버스 좌석표에 이름이 규칙 없이 적혀 있다. 내 자리를 찾으려면?', answer: '순차탐색' },
+  { text: '카페 메뉴판에 음료가 가격 순서나 가나다순 없이 적혀 있다. 특정 음료 가격을 찾으려면?', answer: '순차탐색' },
+  { text: '할 일 목록 30개가 무작위 순서로 적힌 포스트잇에서 특정 할 일을 찾으려면?', answer: '순차탐색' },
+  { text: '방과후 수업 신청자 명단이 선착순으로만 기록되어 있다. 특정 학생의 이름을 찾으려면?', answer: '순차탐색' },
+  { text: '놀이공원 분실물 센터에 습득된 순서대로 물건이 쌓여 있다. 잃어버린 지갑을 찾으려면?', answer: '순차탐색' },
+  { text: '게임 인벤토리에 아이템들이 획득한 시간 순서대로 들어있다. 특정 아이템을 찾으려면?', answer: '순차탐색' },
+  { text: '친구들이 랜덤하게 제출한 롤링페이퍼 쪽지 40장에서 내 이름이 적힌 쪽지를 찾으려면?', answer: '순차탐색' },
+  { text: '이메일 수신함이 시간 순서가 뒤죽박죽이다. 특정 사람에게 온 메일을 찾으려면?', answer: '순차탐색' },
+  { text: '책상 서랍에 뒤섞여 있는 학용품 중에서 빨간색 펜을 찾으려면?', answer: '순차탐색' },
+  { text: '식당 방문자 명부가 방문 순서대로 적혀 있다. 특정 이름이 언제 왔는지 찾으려면?', answer: '순차탐색' },
+  { text: '주민등록번호 순으로 정렬된 국민 건강 정보 DB에서 특정 주민등록번호를 검색하려면?', answer: '이진탐색' },
+  { text: '전국 아파트 실거래가 데이터 1,000만 건이 거래금액 오름차순으로 정렬되어 있다. 특정 금액의 거래를 찾으려면?', answer: '이진탐색' },
+  { text: '은행 계좌번호 순으로 정렬된 500만 명의 고객 원장에서 특정 계좌를 조회하려면?', answer: '이진탐색' },
+  { text: '자동차 차량번호 순으로 정렬된 전국 차량 등록부에서 특정 차량번호를 찾으려면?', answer: '이진탐색' },
+  { text: '대학 수강편람에서 과목 코드가 오름차순으로 정렬되어 있다. 특정 과목 코드의 정보를 찾으려면?', answer: '이진탐색' },
+  { text: '백화점 회원 포인트 목록이 포인트 점수 순으로 정렬되어 있다. 특정 점수를 가진 회원을 찾으려면?', answer: '이진탐색' },
+  { text: '국제 표준 도서 번호(ISBN) 순으로 정렬된 전 세계 도서 데이터베이스에서 특정 도서를 검색하려면?', answer: '이진탐색' },
+  { text: '온도별로 정렬된 화학 물질 녹는점 표에서 정확히 100도가 녹는점인 물질을 찾으려면?', answer: '이진탐색' },
+  { text: '날짜와 시간 순으로 정렬된 주식 거래 로그에서 특정 시각의 체결 내역을 찾으려면?', answer: '이진탐색' },
+  { text: '우편번호 순으로 정렬된 전국 주소지 데이터에서 특정 우편번호 구역을 검색하려면?', answer: '이진탐색' }
+];
+
+let exam = {
+  searchSorted: [],
+  searchTarget: 0,
+  sortInitial: [],
+  eff1: null,
+  eff2: null
+};
+
+function linearSearch(arr, target) {
+  const path = [];
+  for (let i = 0; i < arr.length; i++) {
+    path.push(arr[i]);
+    if (arr[i] === target) return { path, count: path.length, found: true };
+  }
+  return { path, count: path.length, found: false };
+}
+
+function binarySearchQuotient(arr, target) {
+  let L = 0, R = arr.length - 1;
+  const path = [];
+  while (L <= R) {
+    const mid = Math.floor((L + R) / 2);
+    const midVal = arr[mid];
+    path.push(midVal);
+    if (midVal === target) return { path, count: path.length, found: true };
+    if (midVal < target) L = mid + 1;
+    else R = mid - 1;
+  }
+  return { path, count: path.length, found: false };
+}
+
+function insertionSortRounds(arr) {
+  const a = [...arr];
+  const rounds = [];
+  for (let i = 1; i < a.length && rounds.length < 2; i++) {
+    const key = a[i];
+    let j = i - 1;
+    while (j >= 0 && a[j] > key) {
+      a[j + 1] = a[j];
+      j--;
+    }
+    a[j + 1] = key;
+    rounds.push([...a]);
+  }
+  return rounds;
+}
+
+function bubbleSortRounds(arr) {
+  const a = [...arr];
+  const rounds = [];
+  for (let i = 0; i < a.length - 1 && rounds.length < 2; i++) {
+    for (let j = 0; j < a.length - 1 - i; j++) {
+      if (a[j] > a[j + 1]) [a[j], a[j + 1]] = [a[j + 1], a[j]];
+    }
+    rounds.push([...a]);
+  }
+  return rounds;
+}
+
+function sortAnswersForType(initial, type) {
+  if (type === 'bubble') {
+    const r = bubbleSortRounds(initial);
+    return { round1: r[0], round2: r[1] };
+  }
+  if (type === 'insertion') {
+    const r = insertionSortRounds(initial);
+    return { round1: r[0], round2: r[1] };
+  }
+  throw new Error('unknown sort type: ' + type);
+}
+
+function arraysEqual(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  return a.every((v, i) => v === b[i]);
+}
+
+function isSortedAsc(arr) {
+  for (let i = 1; i < arr.length; i++) {
+    if (arr[i - 1] > arr[i]) return false;
+  }
+  return true;
+}
+
+function countInversions(arr) {
+  let inv = 0;
+  for (let i = 0; i < arr.length; i++) {
+    for (let j = i + 1; j < arr.length; j++) {
+      if (arr[i] > arr[j]) inv++;
+    }
+  }
+  return inv;
+}
+
+/** 정렬 연습·수행평가용: 전체 미정렬, [0][1][2] 선두 오름차순 아님, 역전쌍 3개 이상 */
+function isGoodAssessmentSortArray(arr) {
+  if (isSortedAsc(arr)) return false;
+  if (arr.length >= 3 && arr[0] <= arr[1] && arr[1] <= arr[2]) return false;
+  return countInversions(arr) >= 3;
+}
+
+function shuffleArrayCopy(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function fallbackAssessmentSortInitial(searchSorted) {
+  const head = searchSorted.slice(0, 4).reverse();
+  return head.concat(searchSorted.slice(4));
+}
+
+function pickTwoSituations() {
+  const idx = SITUATIONS.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [idx[i], idx[j]] = [idx[j], idx[i]];
+  }
+  return [SITUATIONS[idx[0]], SITUATIONS[idx[1]]];
+}
+
+function generateExam() {
+  const set = new Set();
+  while (set.size < 10) {
+    set.add(30 + Math.floor(Math.random() * 71));
+  }
+  const searchSorted = [...set].sort((a, b) => a - b);
+  let sortInitial = null;
+  for (let t = 0; t < 200; t++) {
+    const candidate = shuffleArrayCopy(searchSorted);
+    if (isGoodAssessmentSortArray(candidate)) {
+      sortInitial = candidate;
+      break;
+    }
+  }
+  if (!sortInitial) {
+    sortInitial = fallbackAssessmentSortInitial(searchSorted);
+  }
+
+  const targetIdx = 4 + Math.floor(Math.random() * 6);
+  const searchTarget = searchSorted[targetIdx];
+  const [eff1, eff2] = pickTwoSituations();
+
+  exam = {
+    searchSorted,
+    searchTarget,
+    sortInitial: [...sortInitial],
+    eff1,
+    eff2
+  };
+}
+
+function renderPathRow(containerId, maxCells) {
+  const pathDiv = el(containerId);
+  pathDiv.innerHTML = '';
+  for (let i = 0; i < maxCells; i++) {
+    if (i > 0) {
+      const arrow = document.createElement('span');
+      arrow.className = 'path-arrow';
+      arrow.textContent = '→';
+      pathDiv.appendChild(arrow);
+    }
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.inputMode = 'numeric';
+    input.className = 'input-cell';
+    input.autocomplete = 'off';
+    pathDiv.appendChild(input);
+  }
+}
+
+function renderTenCells(containerId) {
+  const div = el(containerId);
+  div.innerHTML = '';
+  div.style.display = 'flex';
+  div.style.flexWrap = 'wrap';
+  div.style.gap = '8px';
+  div.style.justifyContent = 'center';
+  for (let i = 0; i < 10; i++) {
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.inputMode = 'numeric';
+    input.className = 'input-cell';
+    input.autocomplete = 'off';
+    div.appendChild(input);
+  }
+}
+
+function renderSearchPanel() {
+  el('search-target').textContent = exam.searchTarget;
+  const arrDiv = el('search-array');
+  arrDiv.innerHTML = '';
+  exam.searchSorted.forEach((v, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'array-cell';
+    cell.innerHTML = `${v}<span class="idx">[${i}]</span>`;
+    arrDiv.appendChild(cell);
+  });
+  renderPathRow('search-linear-path', 10);
+  renderPathRow('search-binary-path', 5);
+  el('search-linear-count').value = '';
+  el('search-binary-count').value = '';
+}
+
+function renderSortPanel() {
+  const arrDiv = el('sort-array');
+  arrDiv.innerHTML = '';
+  exam.sortInitial.forEach((v, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'array-cell';
+    cell.innerHTML = `${v}<span class="idx">[${i}]</span>`;
+    arrDiv.appendChild(cell);
+  });
+  ['sort-bubble-r1', 'sort-bubble-r2', 'sort-insert-r1', 'sort-insert-r2'].forEach(renderTenCells);
+}
+
+function renderEffPanel() {
+  el('eff-text-1').textContent = exam.eff1.text;
+  el('eff-text-2').textContent = exam.eff2.text;
+  el('eff-answer-1').value = '';
+  el('eff-answer-2').value = '';
+}
+
+function collectPathFromContainer(containerSelector) {
+  const path = [];
+  document.querySelectorAll(containerSelector).forEach(inp => {
+    const t = inp.value.trim();
+    if (t === '') return;
+    t.split(/\s+/).forEach(part => {
+      if (part !== '') path.push(parseInt(part, 10));
+    });
+  });
+  return path;
+}
+
+function collectSearchPair(pathSelector, countId) {
+  const path = collectPathFromContainer(pathSelector);
+  const countRaw = el(countId).value.trim();
+  const count = countRaw === '' ? NaN : parseInt(countRaw, 10);
+  return { path, count };
+}
+
+function collectSortRow(selector) {
+  const tokens = [];
+  document.querySelectorAll(selector).forEach(inp => {
+    const t = inp.value.trim();
+    if (t === '') return;
+    t.split(/\s+/).forEach(part => {
+      if (part !== '') tokens.push(parseInt(part, 10));
+    });
+  });
+  const r = Array(10).fill(null);
+  const n = Math.min(10, tokens.length);
+  for (let i = 0; i < n; i++) r[i] = tokens[i];
+  return r;
+}
+
+/** 경로·비교 횟수 각각 채점 (독립). 횟수가 비었거나 숫자가 아니면 횟수는 X */
+function gradeSearch(userPath, userCount, mode) {
+  const arr = exam.searchSorted;
+  const arrSet = new Set(arr);
+  const ans = mode === 'linear' ? linearSearch(arr, exam.searchTarget) : binarySearchQuotient(arr, exam.searchTarget);
+
+  let hasInvalid = false;
+  for (const v of userPath) {
+    if (!Number.isFinite(v) || !arrSet.has(v)) hasInvalid = true;
+  }
+  const pathOk =
+    !hasInvalid &&
+    userPath.length === ans.path.length &&
+    userPath.every((v, i) => v === ans.path[i]);
+  const countOk = Number.isFinite(userCount) && userCount === ans.count;
+  return { pathOk, countOk };
+}
+
+/** 앞글자=경로, 뒷글자=비교 횟수 → OO, OX, XO, XX */
+function searchPathCountOxCode(userPath, userCount, mode) {
+  const g = gradeSearch(userPath, userCount, mode);
+  return (g.pathOk ? 'O' : 'X') + (g.countOk ? 'O' : 'X');
+}
+
+/** 1회전·2회전 각각 채점해 O/X 두 글자로 합침: OO, OX, XO, XX (미완성 칸이 있으면 해당 회전은 X) */
+function sortRoundOxCode(r1, r2, sortType) {
+  const key = sortAnswersForType(exam.sortInitial, sortType);
+  const full1 = r1.every(v => Number.isFinite(v));
+  const full2 = r2.every(v => Number.isFinite(v));
+  const ok1 = full1 && arraysEqual(r1, key.round1);
+  const ok2 = full2 && arraysEqual(r2, key.round2);
+  return (ok1 ? 'O' : 'X') + (ok2 ? 'O' : 'X');
+}
+
+/** 교사 채점용: 한 회전에서 어느 인덱스가 틀렸는지 (10칸 기준, 원본 배열 길이와 무관하게 시험지 형식 유지) */
+function sortRoundWrongSummary(rUser, rKey, roundNum) {
+  const issues = [];
+  for (let i = 0; i < 10; i++) {
+    const u = rUser[i];
+    const k = rKey[i];
+    if (!Number.isFinite(u)) {
+      issues.push(`[${i}] 빈칸 → 정답 ${k}`);
+    } else if (u !== k) {
+      issues.push(`[${i}] 학생 ${u} → 정답 ${k}`);
+    }
+  }
+  if (issues.length === 0) return `${roundNum}회전: 모두 일치`;
+  return `${roundNum}회전 틀림: ${issues.join(' / ')}`;
+}
+
+/** 버블·삽입 각각 교사가 시트에서 바로 읽을 한 줄 요약 */
+function sortTeacherHintLine(r1, r2, sortType) {
+  const key = sortAnswersForType(exam.sortInitial, sortType);
+  return `${sortRoundWrongSummary(r1, key.round1, 1)} || ${sortRoundWrongSummary(r2, key.round2, 2)}`;
+}
+
+/** 순차·이진: 경로·횟수 어느 쪽이 틀렸는지 한 줄 */
+function searchTeacherHintLine(userPath, userCount, mode) {
+  const arr = exam.searchSorted;
+  const target = exam.searchTarget;
+  const ans = mode === 'linear' ? linearSearch(arr, target) : binarySearchQuotient(arr, target);
+  const parts = [];
+
+  let pathOk = userPath.length === ans.path.length && userPath.every((v, i) => v === ans.path[i]);
+  if (!pathOk) {
+    if (userPath.length !== ans.path.length) {
+      parts.push(`경로 길이 학생 ${userPath.length}칸 / 정답 ${ans.path.length}칸`);
+    }
+    const maxCheck = Math.max(userPath.length, ans.path.length);
+    for (let i = 0; i < maxCheck; i++) {
+      const u = userPath[i];
+      const k = ans.path[i];
+      if (u !== k) {
+        const uStr = Number.isFinite(u) ? String(u) : '(없음/빈칸)';
+        const kStr = Number.isFinite(k) ? String(k) : '(없음)';
+        parts.push(`경로 ${i + 1}번째 비교값: 학생 ${uStr} / 정답 ${kStr}`);
+        break;
+      }
+    }
+  } else {
+    parts.push('경로 일치');
+  }
+
+  if (!Number.isFinite(userCount) || userCount !== ans.count) {
+    parts.push(`비교 횟수: 학생 ${Number.isFinite(userCount) ? userCount : '미입력·비숫자'} / 정답 ${ans.count}`);
+  } else {
+    parts.push('비교 횟수 일치');
+  }
+
+  return parts.join(' | ');
+}
+
+function normalizeEffAnswer(s) {
+  return String(s || '').replace(/\s+/g, '');
+}
+
+function gradeEffText(studentText, canonical) {
+  const a = normalizeEffAnswer(studentText);
+  if (!a) return { ok: false, detail: 'empty' };
+  if (a === canonical) return { ok: true };
+  if (canonical === '순차탐색' && a === '선형탐색') return { ok: true };
+  return { ok: false };
+}
+
+function validateStudent() {
+  const id = el('st-id').value.trim();
+  const name = el('st-name').value.trim();
+  const klass = el('st-class').value;
+  if (!/^\d{5}$/.test(id)) return { ok: false, msg: '학번은 숫자 5자리로 입력하세요.' };
+  if (!name) return { ok: false, msg: '이름을 입력하세요.' };
+  if (!klass) return { ok: false, msg: '반을 선택하세요.' };
+  return { ok: true, id, name, klass };
+}
+
+function showToast(msg, isErr) {
+  const t = el('submit-toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (isErr ? 'err' : 'ok');
+}
+
+function rowJson(arr) {
+  return JSON.stringify(arr.map(v => (v == null ? '' : v)));
+}
+
+function submitAll() {
+  const st = validateStudent();
+  if (!st.ok) {
+    showToast(st.msg, true);
+    return;
+  }
+  if (!ASSESSMENT_SUBMIT_URL) {
+    showToast('제출 URL이 설정되지 않았습니다. 교사에게 문의하세요.', true);
+    return;
+  }
+
+  const lin = collectSearchPair('#search-linear-path .input-cell', 'search-linear-count');
+  const bin = collectSearchPair('#search-binary-path .input-cell', 'search-binary-count');
+  const searchLinearCorrect = searchPathCountOxCode(lin.path, lin.count, 'linear');
+  const searchBinaryCorrect = searchPathCountOxCode(bin.path, bin.count, 'binary');
+
+  const bubR1 = collectSortRow('#sort-bubble-r1 .input-cell');
+  const bubR2 = collectSortRow('#sort-bubble-r2 .input-cell');
+  const insR1 = collectSortRow('#sort-insert-r1 .input-cell');
+  const insR2 = collectSortRow('#sort-insert-r2 .input-cell');
+  const sortBubbleCorrect = sortRoundOxCode(bubR1, bubR2, 'bubble');
+  const sortInsertCorrect = sortRoundOxCode(insR1, insR2, 'insertion');
+  const sortQuickSkippedRow = rowJson(Array(10).fill(null));
+  const sortQuickCorrect = '--';
+  const sortQuickTeacherHint = '미출제';
+  const searchLinearTeacherHint = searchTeacherHintLine(lin.path, lin.count, 'linear');
+  const searchBinaryTeacherHint = searchTeacherHintLine(bin.path, bin.count, 'binary');
+  const sortBubbleTeacherHint = sortTeacherHintLine(bubR1, bubR2, 'bubble');
+  const sortInsertTeacherHint = sortTeacherHintLine(insR1, insR2, 'insertion');
+
+  const effAns1 = el('eff-answer-1').value;
+  const effAns2 = el('eff-answer-2').value;
+  const gEff1 = gradeEffText(effAns1, exam.eff1.answer);
+  const gEff2 = gradeEffText(effAns2, exam.eff2.answer);
+
+  const payload = {
+    studentId: st.id,
+    studentName: st.name,
+    className: st.klass,
+    searchArrayJson: JSON.stringify(exam.searchSorted),
+    searchTarget: exam.searchTarget,
+    searchLinearPath: JSON.stringify(lin.path),
+    searchLinearCount: String(el('search-linear-count').value.trim()),
+    searchLinearCorrect,
+    searchBinaryPath: JSON.stringify(bin.path),
+    searchBinaryCount: String(el('search-binary-count').value.trim()),
+    searchBinaryCorrect,
+    sortArrayJson: JSON.stringify(exam.sortInitial),
+    sortBubbleR1: rowJson(bubR1),
+    sortBubbleR2: rowJson(bubR2),
+    sortBubbleCorrect,
+    sortInsertR1: rowJson(insR1),
+    sortInsertR2: rowJson(insR2),
+    sortInsertCorrect,
+    sortQuickR1: sortQuickSkippedRow,
+    sortQuickR2: sortQuickSkippedRow,
+    sortQuickCorrect,
+    eff1Situation: exam.eff1.text,
+    eff1Answer: normalizeEffAnswer(effAns1),
+    eff1Correct: gEff1.ok ? 'O' : 'X',
+    eff2Situation: exam.eff2.text,
+    eff2Answer: normalizeEffAnswer(effAns2),
+    eff2Correct: gEff2.ok ? 'O' : 'X',
+    searchLinearTeacherHint,
+    searchBinaryTeacherHint,
+    sortBubbleTeacherHint,
+    sortInsertTeacherHint,
+    sortQuickTeacherHint
+  };
+
+  const btn = el('btn-submit');
+  btn.disabled = true;
+
+  try {
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = ASSESSMENT_SUBMIT_URL;
+    form.acceptCharset = 'UTF-8';
+    form.target = 'gas-submit-frame';
+    form.style.cssText = 'position:absolute;left:-9999px;top:-9999px;';
+
+    const inp = document.createElement('input');
+    inp.type = 'hidden';
+    inp.name = 'payload';
+    inp.value = JSON.stringify(payload);
+
+    form.appendChild(inp);
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+
+    showToast('제출이 완료되었습니다.', false);
+  } catch (e) {
+    showToast('제출 중 오류가 났습니다. 네트워크를 확인하거나 교사에게 알려 주세요.', true);
+    btn.disabled = false;
+  }
+}
+
+document.querySelectorAll('.main-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.main-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const id = tab.dataset.panel;
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    el('panel-' + id).classList.add('active');
+  });
+});
+
+el('btn-submit').addEventListener('click', submitAll);
+
+generateExam();
+renderSearchPanel();
+renderSortPanel();
+renderEffPanel();
+
+if (!ASSESSMENT_SUBMIT_URL) {
+  el('config-warn').style.display = 'block';
+}
+</script>
+</body>
+</html>
